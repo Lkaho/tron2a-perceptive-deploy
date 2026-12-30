@@ -52,6 +52,9 @@
 | <img src="doc/model_wf.png" width="320"> | `WF_TRON2A` | 轮足双足 | 10 / 10 | ONNX 策略 + 编码器 |
 | <img src="doc/model_dasf.png" width="320"> | `DASF_TRON2A` | 带双臂的足底双足，经 Centaur SDK 控制 | 26 / 20 | ONNX 策略 + 编码器 |
 
+**本分支新增：** `WF_TRON2A_PERCEPTIVE`，轮足机型的地形策略，用腰部深度相机建高度图，能上下台阶、过沟、过杆。目前只在
+MuJoCo 里验证过，没有上过真机；权重不在 Apache-2.0 范围内。说明见 [`doc/perceptive_zh.md`](doc/perceptive_zh.md)。
+
 ## 工作原理
 
 <p align="center">

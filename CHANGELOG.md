@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   records are still to be filled in.
 
 ### Added
+- `ROBOT_TYPE=WF_TRON2A_PERCEPTIVE`: WF_TRON2A on a terrain policy that
+  climbs stairs and crosses gaps and bars on a height map built from the
+  waist depth camera (`controllers/PerceptiveWheelfootController.py`,
+  `perceptive/`). Checked in MuJoCo only, not on a robot.
+- `sim2sim/`: runs that controller, unchanged, on a MuJoCo robot behind
+  the SDK's interface, over 240 obstacle courses.
+- `tools/check_depth_camera.py`: checks the camera's mount against level
+  ground. `tools/export_perceptive_onnx.py`: exports the two networks.
+- `tests/`: the port against its PyTorch reference, the start and stop
+  conditions, the camera driver on a stand-in.
 - Open-source scaffolding: `NOTICE`, `THIRD_PARTY_NOTICES.md`,
   `MODEL_CARD.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`.
 - GitHub CI workflow: `ruff` lint, `python -m py_compile` over every

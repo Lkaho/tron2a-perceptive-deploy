@@ -58,6 +58,10 @@ MuJoCo simulator or against a physical robot.
 | <img src="doc/model_wf.png" width="320"> | `WF_TRON2A` | Biped with wheel feet | 10 / 10 | ONNX policy + encoder |
 | <img src="doc/model_dasf.png" width="320"> | `DASF_TRON2A` | Sole-foot biped with two arms, driven through the Centaur SDK | 26 / 20 | ONNX policy + encoder |
 
+**On this branch:** `WF_TRON2A_PERCEPTIVE`, the wheel-foot robot on a terrain policy: stairs, gaps and bars, on a
+height map built from the waist depth camera. It has run in MuJoCo only, not on a robot, and its weights are not under
+Apache-2.0. Guide (Chinese): [`doc/perceptive_zh.md`](doc/perceptive_zh.md).
+
 ## How it works
 
 <p align="center">

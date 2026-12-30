@@ -172,8 +172,8 @@ Consumed by:
   before the camera mount has been measured.
 - **Known limitations:** creeps backwards at 4-5 cm/s with no speed
   asked for; walks at about 75 % of the speed asked for; often rolls
-  into bars lower than about 7 cm with both wheels at once, and has
-  fallen after one.
+  into bars lower than about 7 cm with both wheels at once, and falls
+  after about 2 % of such runs in simulation.
 - **Redistribution status:** not cleared, non-commercial use only
   ([`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) §2.1)
 
