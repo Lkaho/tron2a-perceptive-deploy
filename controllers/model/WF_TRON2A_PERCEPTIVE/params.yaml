@@ -1,0 +1,119 @@
+# The terrain policy: 50 Hz, on a height map the robot builds from its waist depth camera.
+# Everything the policy trained under is marked [trained]; changing one of those changes what the network sees.
+PointfootCfg:
+  robot_variant: WF_TRON2A
+  loop_frequency: 500
+
+  init_state:
+    joint_names:
+      - "proximal_pitch_L"
+      - "proximal_roll_L"
+      - "proximal_yaw_L"
+      - "knee_L"
+      - "wheel_L"
+      - "proximal_pitch_R"
+      - "proximal_roll_R"
+      - "proximal_yaw_R"
+      - "knee_R"
+      - "wheel_R"
+    # [trained] The stance "prepare" goes to and the actions are offsets from: 0.66 m base height.
+    default_joint_angle:
+      proximal_pitch_L: 0.6281
+      proximal_roll_L: -0.0191
+      proximal_yaw_L: 0.0494
+      knee_L: -1.0406
+      wheel_L: 0.0
+      proximal_pitch_R: 0.6281
+      proximal_roll_R: 0.0191
+      proximal_yaw_R: -0.0494
+      knee_R: -1.0406
+      wheel_R: 0.0
+
+  control:
+    joint_control_modes:
+      - "position"
+      - "position"
+      - "position"
+      - "position"
+      - "velocity"
+      - "position"
+      - "position"
+      - "position"
+      - "position"
+      - "velocity"
+    # [trained] gains, action scales, rate and torque limits.
+    leg_joint_stiffness: 159.67
+    leg_joint_damping: 10.16
+    light_joint_stiffness: 53.22
+    light_joint_damping: 3.39
+    wheel_joint_damping: 0.6
+    action_scale_pos: 0.25
+    action_scale_vel: 1.0
+    decimation: 10
+    leg_joint_torque_limit: 140.0
+    light_joint_torque_limit: 40.0
+    wheel_joint_torque_limit: 22.0
+
+  normalization:
+    clip_scales:
+      clip_observations: 100.0
+      clip_actions: 25.0
+
+  size:
+    actions_size: 10
+    policy_obs_size: 34
+    commands_obs_size: 3
+    encoder_output_size: 0
+    obs_history_length: 19
+
+  commands:
+    max:
+      lin_vel_x: 0.7
+      lin_vel_y: 0.0
+      ang_vel_yaw: 1.0
+
+  imu_orientation_offset:
+    roll: 0.0
+    pitch: 0.0
+    yaw: 0.0
+
+  stand_mode:
+    stand_duration: 3.0
+
+perceptive:
+  # -1 or +1, held for a whole run. [trained] on both; the simulation results are at +1.
+  symmetry_sign: 1.0
+
+  command:
+    forward_max: 0.7        # m/s at full stick
+    backward_max: 0.3
+    heading_stiffness: 3.0  # [trained] 1/s: yaw rate = stiffness * heading error
+    yaw_rate_max: 1.0       # [trained] rad/s
+    heading_stick_rate: 0.6 # rad/s the right stick turns the held heading at
+    speed_slew: 1.0         # m/s^2 the speed command may change by
+
+  camera:
+    # The camera on base_Link: x forward, y left, z up; the quaternion turns the camera's x (its optical axis), y (image
+    # left), z (image up) into the base's. MEASURE IT ON YOUR ROBOT (tools/check_depth_camera.py). The policy trained
+    # with the axis 60 deg below horizontal; tron2-robot-description draws the bracket at 66 deg.
+    position: [0.0968, 0.01759, -0.00409]
+    quaternion_wxyz: [0.8660254, 0.0, 0.5, 0.0]
+    upside_down: false      # the sensor is mounted rolled by 180 deg
+    # RealSense stream resampled to the trained image.
+    stream: [640, 360, 30]
+    serial: ""
+    # Pixels on the robot's own legs are dropped (the training camera never saw the robot).
+    self_filter: true
+
+  mapping:
+    worker_thread: true     # the elevation network runs beside the 500 Hz loop
+    fuse_every: 5           # [trained] control steps between fused frames: 10 Hz
+
+  odometry:
+    contact_force: [80.0, 120.0]  # N on a wheel at which its rolling starts to count, and counts fully
+
+  safety:
+    max_tilt_deg: 50.0      # past this: damping (IDLE)
+    max_depth_age: 0.5      # s without a new depth frame before the speed command goes to 0
+    max_state_age: 0.1      # s without a RobotState or IMU message before damping
+    stand_tolerance: 0.15   # rad: how close to the stance the legs must be before "start"

@@ -26,14 +26,18 @@ applicable licenses and re-distribution terms.
 | `controllers/SolefootController.py` | Python control code | Apache-2.0 | Real-hardware controller: loads ONNX, drives q / dq / tau / Kp / Kd. |
 | `controllers/WheelfootController.py` | Python control code | Apache-2.0 | Real-hardware controller: loads ONNX, drives q / dq / tau / Kp / Kd. |
 | `controllers/DASFController.py` | Python control code | Apache-2.0 | Dual-channel Centaur SDK controller: loads ONNX, drives lower/upper-body q / dq / tau / Kp / Kd. |
+| `controllers/PerceptiveWheelfootController.py`, `perceptive/` | Python control code | Apache-2.0 | WF_TRON2A on a terrain policy: depth camera, height map, odometry. Written for this repository in numpy; no training code is copied. |
+| `sim2sim/`, `tests/`, `tools/` | Python tools | Apache-2.0 | MuJoCo runs, tests, ONNX export, camera check. |
+| `sim2sim/courses/`, `tests/data/reference.npz` | Data | see §2.1 | Box coordinates and recorded inputs / outputs written out by the training repository's code. |
 | `controllers/model/*/params.yaml` | Configuration | Apache-2.0 ⚠ TO CONFIRM | Confirm no per-serial calibration constants are embedded. |
 
 ---
 
 ## 2. Checked-in model weights (ONNX)
 
-This repository ships **six ONNX files** under `controllers/model/`.
-They are **binary weights, not source**. They are released under the
+This repository ships **six ONNX files** under `controllers/model/`
+for the three stock controllers, and two more on this branch (§2.1).
+The six are **binary weights, not source**. They are released under the
 Apache License 2.0, the same license as the surrounding code.
 
 | Path | Size (bytes) | SHA-256 | Model card row | Training run | Training data source | Redistribution |
@@ -70,6 +74,24 @@ model owner still needs to record, for each file:
    derived policy under Apache-2.0.
 The provenance and training-data columns stay marked `⚠ TO CONFIRM`
 until those records are filled in; they do not change the license above.
+
+### 2.1 Terrain policy (this branch only)
+
+| Path | Size (bytes) | SHA-256 | Model card row | Redistribution |
+|------|-------------:|---------|----------------|----------------|
+| `controllers/model/WF_TRON2A_PERCEPTIVE/policy.onnx` | 2 176 495 | `e9abafd170f3bd0e4d2d7e6956b0ae2ee68bd1306a15c48a43d3caa057e68858` | [WF_TRON2A_PERCEPTIVE / policy](MODEL_CARD.md#wf_tron2a_perceptivepolicyonnx) | **Not cleared: non-commercial use only, see below** |
+| `controllers/model/WF_TRON2A_PERCEPTIVE/elevation.onnx` | 1 913 439 | `74f54f91f1055c9f9cebbcece3154b5d5e8b33b7826026e98e84bca9d776a181` | [WF_TRON2A_PERCEPTIVE / elevation](MODEL_CARD.md#wf_tron2a_perceptiveelevationonnx) | **Not cleared: non-commercial use only, see below** |
+
+These two files are **not** covered by the Apache-2.0 release of the six
+above. They were trained with a package whose world model, training loop
+and terrain module are adapted from
+[InstinctMJ](https://github.com/project-instinct/InstinctMJ/tree/supermimic)
+(CC BY-NC 4.0), itself adapted from
+[supermimic_vibed](https://github.com/zita-ch/supermimic_vibed) (MIT,
+Copyright (c) 2026 ETH Zurich, Chong Zhang). Whether weights trained
+with that code carry its non-commercial term has not been settled.
+Until the owner settles it, keep them to non-commercial use and do not
+publish them. The same goes for the data files listed in §1.
 
 ---
 
@@ -108,6 +130,8 @@ install them (`pip install …`) to run `main.py`.
 | scipy | `scipy.spatial.transform.Rotation` (IMU quat → rotation) | BSD-3-Clause | |
 | PyYAML | Load `controllers/model/*/params.yaml` | MIT | |
 | pygame | Optional joystick input (`use_pygame_joystick=True`) | LGPL-2.1-or-later | Optional. If a downstream distribution links against pygame in a way that triggers LGPL obligations, document it in the downstream distribution — this repository imports it lazily. |
+| pyrealsense2 | Depth camera for `WF_TRON2A_PERCEPTIVE` | Apache-2.0 | Only that controller and `tools/check_depth_camera.py` import it. |
+| mujoco | `sim2sim/` and `tests/test_sim.py` | Apache-2.0 | Not needed on the robot. |
 | limxsdk (vendor wheel) | Robot connection, state / IMU / joystick / cmd IO | ⚠ TO CONFIRM | Installed by the user from `limxsdk-lowlevel/python3/{amd64,aarch64}/limxsdk-*.whl`. See §3. |
 
 None of the above are bundled here; users must obtain and license them
@@ -153,7 +177,7 @@ identifiers, or non-public hardware.
 - No SDK binaries (`.so`, `.dll`, `.dylib`, `.lib`, `.whl`) — SDK is
   installed by the user from a vendor wheel.
 - No PyTorch / training checkpoints (`.pt`, `.pth`, `.ckpt`) — only the
-   six ONNX inference blobs listed in §2.
+   ONNX inference blobs listed in §2.
 - No factory calibration values or per-serial calibration files.
 - No motion / bag / trajectory data.
 - No firmware.
@@ -163,7 +187,10 @@ identifiers, or non-public hardware.
   IP (see `SECURITY.md#private-ip-handling`).
 
 For robot description assets (URDF / MuJoCo XML / meshes), see the
-sibling `robot-description` repository.
+sibling `robot-description` repository. `sim2sim/` loads the WF_TRON2A
+model from a checkout of
+[tron2-robot-description](https://github.com/limxdynamics/tron2-robot-description)
+(Apache-2.0); none of it is copied here.
 
 ---
 

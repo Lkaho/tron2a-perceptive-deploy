@@ -14,7 +14,9 @@ or at:
     http://www.apache.org/licenses/LICENSE-2.0
 
 The checked-in ONNX policy / encoder weights under `controllers/model/*/`
-are released under the same Apache License 2.0.
+are released under the same Apache License 2.0, except those under
+`controllers/model/WF_TRON2A_PERCEPTIVE/`, which are not cleared for
+redistribution: see `THIRD_PARTY_NOTICES.md` section 2.1.
 
 Third-party components, vendored / referenced runtime dependencies, the
 LimX SDK submodule (`limxsdk-lowlevel`) and documentation media have

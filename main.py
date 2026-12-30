@@ -23,8 +23,9 @@ if __name__ == '__main__':
 
     model_dir = f'{os.path.dirname(os.path.abspath(__file__))}/controllers/model'
 
-    if robot_type not in ("SF_TRON2A", "WF_TRON2A", "DASF_TRON2A"):
-        print(f"\033[31mError: unsupported ROBOT_TYPE='{robot_type}', expected SF_TRON2A, WF_TRON2A, or DASF_TRON2A\033[0m")
+    if robot_type not in ("SF_TRON2A", "WF_TRON2A", "DASF_TRON2A", "WF_TRON2A_PERCEPTIVE"):
+        print(f"\033[31mError: unsupported ROBOT_TYPE='{robot_type}', expected SF_TRON2A, WF_TRON2A, DASF_TRON2A, "
+              "or WF_TRON2A_PERCEPTIVE\033[0m")
         sys.exit(1)
 
     # DA-SF uses the Centaur SDK for motion, IMU, and joystick channels.
@@ -59,3 +60,15 @@ if __name__ == '__main__':
     elif robot_type == "WF_TRON2A":
         controller = controllers.WheelfootController(model_dir, robot, robot_type, start_controller, use_pygame_joystick=use_pygame_joystick)
         controller.run()
+    elif robot_type == "WF_TRON2A_PERCEPTIVE":
+        # WF_TRON2A on the terrain policy; it needs the waist depth camera.
+        from controllers.PerceptiveWheelfootController import PerceptiveWheelfootController
+        from perceptive.depth_sources import RealSenseDepth
+        depth_source = RealSenseDepth.from_params(f'{model_dir}/{robot_type}/params.yaml')
+        controller = PerceptiveWheelfootController(model_dir, robot, robot_type, start_controller,
+                                                   use_pygame_joystick=use_pygame_joystick, depth_source=depth_source)
+        try:
+            controller.run()
+        finally:
+            controller.close()
+            depth_source.close()

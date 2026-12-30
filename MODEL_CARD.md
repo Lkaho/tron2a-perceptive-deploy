@@ -6,7 +6,8 @@
 > any `⚠ TO CONFIRM` remains.
 
 This document covers the six ONNX weight files checked into
-`controllers/model/` in this repository. See
+`controllers/model/` in this repository, and the two of the terrain
+policy on this branch. See
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) §2 for the
 license-status summary; this file is the operational / behavioral
 model card.
@@ -21,6 +22,8 @@ model card.
 | `WF_TRON2A/encoder.onnx` | `controllers/model/WF_TRON2A/encoder.onnx` | 503 276 | `507d0630d78873f7aabfeab4eae9d7669610d709fcc903c4296d1908da54b3e7` | Observation encoder for `WF_TRON2A` |
 | `DASF_TRON2A/policy.onnx`  | `controllers/model/DASF_TRON2A/policy.onnx`  | 863 234 | `473bae82c4b09420f1013c37b234ab7475c0183b0e7f79df50c72f744b5fa0ca` | Policy network for `DASF_TRON2A` (dual-arm sole-foot humanoid) |
 | `DASF_TRON2A/encoder.onnx` | `controllers/model/DASF_TRON2A/encoder.onnx` | 852 848 | `31ff1f3f756298421c3d88e075103e5e9ada560573200f1ab42644ca7d14be51` | Observation encoder for `DASF_TRON2A` |
+| `WF_TRON2A_PERCEPTIVE/policy.onnx` | `controllers/model/WF_TRON2A_PERCEPTIVE/policy.onnx` | 2 176 495 | `e9abafd170f3bd0e4d2d7e6956b0ae2ee68bd1306a15c48a43d3caa057e68858` | Terrain policy for `WF_TRON2A` (this branch only) |
+| `WF_TRON2A_PERCEPTIVE/elevation.onnx` | `controllers/model/WF_TRON2A_PERCEPTIVE/elevation.onnx` | 1 913 439 | `74f54f91f1055c9f9cebbcece3154b5d5e8b33b7826026e98e84bca9d776a181` | Depth frame to height map, for the policy above |
 
 SF/WF SHA-256 values were recorded 2026-07-16. Those four blobs are byte-identical to
 `tron2-rl-deploy-ros/tron2_controllers/config/{SF,WF}_TRON2A/policy/{policy,encoder}.onnx`
@@ -36,6 +39,7 @@ Consumed by:
 - `SF_TRON2A/*` → `controllers/SolefootController.py`
 - `WF_TRON2A/*` → `controllers/WheelfootController.py`
 - `DASF_TRON2A/*` → `controllers/DASFController.py`
+- `WF_TRON2A_PERCEPTIVE/*` → `controllers/PerceptiveWheelfootController.py`
 
 ---
 
@@ -143,6 +147,51 @@ Consumed by:
 - **Out-of-scope use:** as above.
 - **Known limitations:** ⚠ TO CONFIRM
 - **Redistribution status:** Apache-2.0, the same license as the code
+
+## WF_TRON2A_PERCEPTIVE/policy.onnx
+
+- **Path:** `controllers/model/WF_TRON2A_PERCEPTIVE/policy.onnx`
+- **Size / SHA-256:** 2 176 495 B — `e9abafd170f3bd0e4d2d7e6956b0ae2ee68bd1306a15c48a43d3caa057e68858`
+- **Checkpoint:** `model_20000.pt` of run
+  `2026-12-30_20-55-18_sm31_smooth_grounded_s3_heading_19k_21k`, SHA-256
+  `a4ed06261e7f5137b421e48522a36ec51decf3f0a255e9b6ec683cfd5f117209`;
+  training commit `1c2ab76`. Exported by
+  `tools/export_perceptive_onnx.py`; at most 1.9e-5 off PyTorch on 200
+  random inputs.
+- **Training:** simulation only (Isaac Lab), a learned world model with
+  the policy trained through its imagined rollouts; stairs, gaps, bars
+  and rough ground, forward speeds of 0.4-0.8 m/s on obstacles.
+- **Input / output:** 1025 observations at 50 Hz (laid out in
+  `perceptive/policy.py`) to 8 leg position and 2 wheel speed targets.
+- **Evaluation:** MuJoCo only, [`doc/perceptive_zh.md`](doc/perceptive_zh.md).
+  **It has not been run on a robot.**
+- **Intended use:** research on `WF_TRON2A` with a waist depth camera,
+  hoisted first.
+- **Out-of-scope use:** other variants; speeds above 0.8 m/s; ground a
+  depth camera cannot see (glass, water, mirrors); running untethered
+  before the camera mount has been measured.
+- **Known limitations:** creeps backwards at 4-5 cm/s with no speed
+  asked for; walks at about 75 % of the speed asked for; often rolls
+  into bars lower than about 7 cm with both wheels at once, and has
+  fallen after one.
+- **Redistribution status:** not cleared, non-commercial use only
+  ([`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) §2.1)
+
+## WF_TRON2A_PERCEPTIVE/elevation.onnx
+
+- **Path:** `controllers/model/WF_TRON2A_PERCEPTIVE/elevation.onnx`
+- **Size / SHA-256:** 1 913 439 B — `74f54f91f1055c9f9cebbcece3154b5d5e8b33b7826026e98e84bca9d776a181`
+- **Checkpoint:** `elevation_net_flush_deep_noisefix.pt`, SHA-256
+  `36854ec49dc770775576cf530b7848e46190d7e892076e2dc67a301aea2ad3bc`;
+  at most 9.5e-6 off PyTorch on 200 random inputs.
+- **Training:** simulated depth frames of the policy's terrains, with
+  noise and holes; the simulated camera saw the ground only, never the
+  robot.
+- **Input / output:** four channels on a 41 x 37 grid of 2.5 cm cells
+  (`perceptive/elevation_map.py`) to each cell's height and variance.
+- **Intended use:** with the policy above and a camera at the trained
+  mount; not with any other policy.
+- **Redistribution status:** as above
 
 ---
 
