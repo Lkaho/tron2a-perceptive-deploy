@@ -198,7 +198,7 @@ def cross(job: dict) -> dict:
     robot, controller = session.robot, session.controller
     yaw = np.radians(job.get("yaw", 0.0))
     session.start(yaw, job.get("offset", 0.0))
-    recorder = Recorder(session, job["video"]) if job.get("video") else None
+    recorder = job.get("recorder", Recorder)(session, job["video"]) if job.get("video") else None
     wheels_ok = {0, *robot.wheels}
     log = {k: [] for k in ("base", "wheels", "knees", "tilt", "odometry", "time")}
     origin = None
