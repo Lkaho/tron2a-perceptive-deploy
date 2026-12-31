@@ -35,6 +35,17 @@
 
 ## 地形控制器（`WF_TRON2A_PERCEPTIVE`）
 
+<p align="center">
+  <a href="doc/terrain_course.mp4"><img src="doc/terrain_course.gif" alt="MuJoCo 中侧视的轮足 TRON2A：一次走完粗糙地面、上台阶、横杆、沟、下台阶、沟加杆、单侧杆" width="100%"></a>
+</p>
+<p align="center"><sub>最高难度，一次连续走完 7 种地形。MuJoCo 仿真，3 倍速；点击看原速完整视频。</sub></p>
+
+| 上台阶，19 cm | 横杆，高 15 cm | 沟，宽 24 cm | 下台阶，20 cm |
+| :---: | :---: | :---: | :---: |
+| <img src="doc/terrain_stairs_up.gif" alt="上台阶" width="220"> | <img src="doc/terrain_bars.gif" alt="横杆" width="220"> | <img src="doc/terrain_gaps.gif" alt="沟" width="220"> | <img src="doc/terrain_stairs_down.gif" alt="下台阶" width="220"> |
+
+<p align="center"><sub>原速。彩色点是机器人用自己的深度相机建出来的高度图。为了看清剖面，画面里只画了中间一条地面，实际场地宽 8 m。</sub></p>
+
 轮足机型用腰部深度相机边走边建高度图，能上下台阶、过沟、过杆。**目前只在 MuJoCo 里验证过，没有上过真机**；权重不在
 Apache-2.0 范围内。
 

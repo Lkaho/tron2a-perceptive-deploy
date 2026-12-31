@@ -35,6 +35,7 @@ git clone https://github.com/limxdynamics/tron2-robot-description.git ../tron2-r
 MUJOCO_GL=egl python -m sim2sim.run table                    # 7 类障碍 x 10 级难度 x 3 个地形，约 3 分钟
 MUJOCO_GL=egl python -m sim2sim.run table --kinds course     # 7 个障碍连成一条路
 MUJOCO_GL=egl python -m sim2sim.run video course/6/0.5 out.mp4
+MUJOCO_GL=egl python -m sim2sim.film doc                     # 重新生成 README 里的侧视动图和视频，约 1.5 分钟
 python -m sim2sim.run view single_step/5/0.5                 # 开窗口，可用手柄开
 ```
 

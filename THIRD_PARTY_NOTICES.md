@@ -150,6 +150,7 @@ independently.
 | `doc/sfmj-ezgif.com-video-to-gif-converter.gif` | Simulation capture | ⚠ TO CONFIRM | ⚠ TO CONFIRM |
 | `doc/wfmj-ezgif.com-video-to-gif-converter.gif` | Simulation capture | ⚠ TO CONFIRM | ⚠ TO CONFIRM |
 | `doc/mujoco_dasf.gif` | MuJoCo simulation capture | ⚠ TO CONFIRM | ⚠ TO CONFIRM |
+| `doc/terrain_*.gif`, `doc/terrain_course.mp4` | MuJoCo simulation capture | Drawn by `sim2sim/film.py`; the robot's meshes are `tron2-robot-description`'s | Apache-2.0 |
 
 Before release, run:
 

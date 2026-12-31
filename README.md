@@ -37,6 +37,17 @@ MuJoCo simulator or against a physical robot.
 
 ## Terrain controller (`WF_TRON2A_PERCEPTIVE`)
 
+<p align="center">
+  <a href="doc/terrain_course.mp4"><img src="doc/terrain_course.gif" alt="The wheel-foot TRON2A in MuJoCo, from the side: rough ground, stairs up, bars, gaps, stairs down, gaps and bars, one-sided bars, in one run" width="100%"></a>
+</p>
+<p align="center"><sub>Seven obstacles in one run at the hardest level, in MuJoCo, 3x speed. Click for the full video at real speed.</sub></p>
+
+| Stairs up, 19 cm | Bars, 15 cm high | Gaps, 24 cm wide | Stairs down, 20 cm |
+| :---: | :---: | :---: | :---: |
+| <img src="doc/terrain_stairs_up.gif" alt="Stairs up" width="220"> | <img src="doc/terrain_bars.gif" alt="Bars" width="220"> | <img src="doc/terrain_gaps.gif" alt="Gaps" width="220"> | <img src="doc/terrain_stairs_down.gif" alt="Stairs down" width="220"> |
+
+<p align="center"><sub>Real speed. The dots are the height map the robot builds from its own depth camera. The ground is drawn cut to a strip to show its profile; the robot walks on an 8 m wide course.</sub></p>
+
 The wheel-foot robot climbs stairs and crosses gaps and bars on a height map that it builds from the waist depth
 camera as it walks. **It has run in MuJoCo only, not on a robot**, and its weights are not under Apache-2.0.
 
