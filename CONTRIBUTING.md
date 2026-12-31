@@ -52,8 +52,8 @@ Prerequisites:
 
 ```bash
 git clone --recurse-submodules \
-  https://github.com/limxdynamics/tron2_rl_deploy_python.git
-cd tron2_rl_deploy_python
+  https://github.com/Lkaho/tron2a-perceptive-deploy.git
+cd tron2a-perceptive-deploy
 
 python -m venv .venv
 source .venv/bin/activate

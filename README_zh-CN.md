@@ -12,7 +12,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/limxdynamics/tron2_rl_deploy_python/actions/workflows/ci.yml"><img src="https://github.com/limxdynamics/tron2_rl_deploy_python/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2f6feb" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Python-3-2f6feb" alt="Python 3">
   <img src="https://img.shields.io/badge/ONNX%20Runtime-CPU-2f6feb" alt="ONNX Runtime">
@@ -23,17 +22,26 @@
 </p>
 <p align="center"><sub>合作采购请联系 <a href="mailto:opensource@limxdynamics.com">opensource@limxdynamics.com</a></sub></p>
 
-# tron2-rl-deploy-python
+# tron2a-perceptive-deploy
 
 > **TRON2 开源生态的一部分。** 上手路线和其他 TRON2 仓库：[TRON2 快速上手](https://github.com/limxdynamics/limxdynamics/blob/main/doc/quickstart_cn.md#tron2)。
 
-> **发布渠道。** 本仓库的主发布点为 GitHub：
-> <https://github.com/limxdynamics/tron2_rl_deploy_python>。
-> LimX 内部 GitLab 为镜像；Issue、PR 与安全报告请提交到 GitHub。
+> **这是修改版，不是 LimX 官方发布。** 本仓库基于 LimX Dynamics 的
+> [tron2_rl_deploy_python](https://github.com/limxdynamics/tron2_rl_deploy_python)（`e3b3c2f`），增加了轮足机型的地形控制器。原有的 SF、WF、DA-SF 控制器没有改动。
 
 面向 TRON2A 人形机器人（足底 `SF_TRON2A`、轮足 `WF_TRON2A` 与双臂足式 `DASF_TRON2A` 三种形态）的
 强化学习**部署 / 推理**栈（Python 实现）。通过 `onnxruntime` 加载 ONNX 策略，经 LimX 底层 SDK
 下发关节目标，既可对接 MuJoCo 仿真，也可用于实机部署。
+
+## 地形控制器（`WF_TRON2A_PERCEPTIVE`）
+
+轮足机型用腰部深度相机边走边建高度图，能上下台阶、过沟、过杆。**目前只在 MuJoCo 里验证过，没有上过真机**；权重不在
+Apache-2.0 范围内。
+
+仿真中指令 0.7 m/s，位置来自腿部里程计，深度图带噪声和延迟：单个障碍通过 211/211，7 个障碍连成一条通过 29/30。约 7 cm
+以下的矮杆，约 2% 的运行会摔倒。
+
+上真机前先读[部署说明](doc/perceptive_zh.md)。
 
 ## 亮点
 
@@ -52,8 +60,7 @@
 | <img src="doc/model_wf.png" width="320"> | `WF_TRON2A` | 轮足双足 | 10 / 10 | ONNX 策略 + 编码器 |
 | <img src="doc/model_dasf.png" width="320"> | `DASF_TRON2A` | 带双臂的足底双足，经 Centaur SDK 控制 | 26 / 20 | ONNX 策略 + 编码器 |
 
-**本分支新增：** `WF_TRON2A_PERCEPTIVE`，轮足机型的地形策略，用腰部深度相机建高度图，能上下台阶、过沟、过杆。目前只在
-MuJoCo 里验证过，没有上过真机；权重不在 Apache-2.0 范围内。说明见 [`doc/perceptive_zh.md`](doc/perceptive_zh.md)。
+`WF_TRON2A_PERCEPTIVE` 就是装了深度相机的 `WF_TRON2A`，运行[地形控制器](#地形控制器wf_tron2a_perceptive)。
 
 ## 工作原理
 
@@ -63,14 +70,26 @@ MuJoCo 里验证过，没有上过真机；权重不在 Apache-2.0 范围内。�
 
 ## 快速开始
 
-在仿真中运行，另一个终端里 [tron2_mujoco_sim](https://github.com/limxdynamics/tron2_mujoco_sim)
+```bash
+git clone --recurse-submodules https://github.com/Lkaho/tron2a-perceptive-deploy.git
+cd tron2a-perceptive-deploy
+pip install numpy scipy pyyaml onnxruntime pygame
+pip install limxsdk-lowlevel/python3/amd64/limxsdk-*.whl
+```
+
+**地形控制器**，用本仓库自带的 MuJoCo 仿真：
+
+```bash
+pip install mujoco
+git clone https://github.com/limxdynamics/tron2-robot-description.git ../tron2-robot-description
+python3 -m sim2sim.run view single_step/5/0.5                # 开窗口看一个台阶
+MUJOCO_GL=egl python3 -m sim2sim.run table                   # 跑全部障碍，约 3 分钟
+```
+
+**其他控制器**，另一个终端里 [tron2_mujoco_sim](https://github.com/limxdynamics/tron2_mujoco_sim)
 已在运行 `ROBOT_TYPE=SF_TRON2A uv run simulator.py`：
 
 ```bash
-git clone --recurse-submodules https://github.com/limxdynamics/tron2_rl_deploy_python.git
-cd tron2_rl_deploy_python
-pip install numpy scipy pyyaml onnxruntime pygame
-pip install limxsdk-lowlevel/python3/amd64/limxsdk-*.whl
 export ROBOT_TYPE=SF_TRON2A
 python3 main.py
 ```
@@ -83,7 +102,12 @@ python3 main.py
 - `controllers/SolefootController.py`：`SF_TRON2A` 推理与控制逻辑。
 - `controllers/WheelfootController.py`：`WF_TRON2A` 推理与控制逻辑。
 - `controllers/DASFController.py`：`DASF_TRON2A` 经 Centaur SDK 的双通道推理与控制逻辑。
+- `controllers/PerceptiveWheelfootController.py`：`WF_TRON2A_PERCEPTIVE` 控制逻辑。
 - `controllers/model/<ROBOT_TYPE>/`：每种机型的模型与配置文件目录。
+- `perceptive/`：地形控制器的里程计、相机、高度图和策略。
+- `sim2sim/`：地形控制器的 MuJoCo 仿真和地形。
+- `tests/`：地形控制器的测试。
+- `tools/check_depth_camera.py`：在真机上检查深度相机的安装角，不发指令。
 - `limxsdk-lowlevel/`：LimX SDK 及示例代码（`git submodule`）。
 
 ## 2. 环境准备
@@ -100,13 +124,15 @@ SDK wheel 必须与运行 `main.py` 的解释器一致。`limxsdk-lowlevel/` 是
 
 ## 3. 模型文件
 
-六个 ONNX 文件随仓库提供 —— 每种机型一个策略、一个历史编码器 —— 与各自的 `params.yaml` 放在一起：
+八个 ONNX 文件随仓库提供，与各自的 `params.yaml` 放在一起：LimX 的三种机型各有一个策略和一个历史编码器，地形控制器有一个
+策略和一个高度网络：
 
 ```text
 controllers/model/
 ├── SF_TRON2A/      policy.onnx  encoder.onnx  params.yaml
 ├── WF_TRON2A/      policy.onnx  encoder.onnx  params.yaml
-└── DASF_TRON2A/    policy.onnx  encoder.onnx  params.yaml
+├── DASF_TRON2A/    policy.onnx  encoder.onnx  params.yaml
+└── WF_TRON2A_PERCEPTIVE/    policy.onnx  elevation.onnx  params.yaml
 ```
 
 `params.yaml` 是各机型的运行时配置：关节顺序、`loop_frequency`、PD 增益、动作缩放，以及手柄轴
@@ -115,8 +141,8 @@ controllers/model/
 ## 4. 运行控制器
 
 ```bash
-cd tron2_rl_deploy_python
-export ROBOT_TYPE=SF_TRON2A     # 或 WF_TRON2A / DASF_TRON2A
+cd tron2a-perceptive-deploy
+export ROBOT_TYPE=SF_TRON2A     # 或 WF_TRON2A / DASF_TRON2A；WF_TRON2A_PERCEPTIVE 先读部署说明
 
 python3 main.py                 # 不带参数：连接本机仿真 127.0.0.1
 
@@ -127,10 +153,12 @@ python3 main.py <robot-ip>
 
 ## 5. 与 MuJoCo 仿真联调
 
+这一节讲的是 LimX 的仿真器。地形控制器有自己的仿真，见[快速开始](#快速开始)。
+
 请确保仿真端和控制端使用相同的 `ROBOT_TYPE`：
 
 - 仿真端：[tron2_mujoco_sim](https://github.com/limxdynamics/tron2_mujoco_sim) 中的 `simulator.py`
-- 控制端：`tron2-rl-deploy-python/main.py`
+- 控制端：本仓库的 `main.py`
 
 建议先启动仿真，再启动控制器。
 
@@ -218,12 +246,12 @@ for p in glob.glob('controllers/model/*/*.onnx'):
 ```
 
 提 PR 时的完整检查 —— 字节码编译、`ruff`、`params.yaml` 校验和许可标记扫描 —— 见
-[`CONTRIBUTING.md`](CONTRIBUTING.md#verification-before-opening-a-pr)。其中 CI 在每次 push 和 pull
-request 上跑 `ruff`、字节码编译和许可标记扫描；这些步骤都不需要机器人。
+[`CONTRIBUTING.md`](CONTRIBUTING.md#verification-before-opening-a-pr)。CI 只在名为
+`master` 的分支上运行，在本仓库里不会触发，请自己跑这些检查。
 
 ## 引用与支持
 
-如在学术或公开工作中使用本部署栈，请按下述格式引用本仓库：
+如在学术或公开工作中使用本部署栈，请按下述格式引用 LimX 的仓库：
 
 ```
 @misc{limx_tron2_rl_deploy_python_2026,
@@ -234,8 +262,8 @@ request 上跑 `ruff`、字节码编译和许可标记扫描；这些步骤都�
 }
 ```
 
-- **Bug 反馈、特性请求和使用问题：**
-  [GitHub Issues](https://github.com/limxdynamics/tron2_rl_deploy_python/issues)。
+- **地形控制器的问题：** 提到[本仓库的 Issues](https://github.com/Lkaho/tron2a-perceptive-deploy/issues)，不要提给 LimX。
+- **SF、WF、DA-SF 控制器的问题：** 提到 [LimX 的 Issues](https://github.com/limxdynamics/tron2_rl_deploy_python/issues)。
 - **安全漏洞 / 机器人安全事件：** 邮件至 `contact@limxdynamics.com`；详见 [`SECURITY.md`](SECURITY.md)。
 
 ## 许可与归属
@@ -243,11 +271,14 @@ request 上跑 `ruff`、字节码编译和许可标记扫描；这些步骤都�
 本项目采用 **Apache License, Version 2.0**（2004 年 1 月）开源协议，完整条款请见
 [`LICENSE`](LICENSE) 文件。SPDX 标识：`Apache-2.0`。
 
+**`controllers/model/WF_TRON2A_PERCEPTIVE/` 下的两个 ONNX 文件不在此许可范围内：** 只限非商业使用，能否再分发还没有确认，见
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+
 - [`NOTICE`](NOTICE) — 必要的归属声明。
 - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — 已签入 ONNX 权重、`limxsdk-lowlevel`
   子模块、Python 运行依赖（`onnxruntime`、`numpy`、`scipy`、`pyyaml`、`pygame`）以及文档媒体的
   逐项来源说明。
-- [`MODEL_CARD.md`](MODEL_CARD.md) — `controllers/model/` 下全部六个 SF/WF/DASF ONNX 模型的模型卡。
+- [`MODEL_CARD.md`](MODEL_CARD.md) — `controllers/model/` 下全部八个 ONNX 模型的模型卡。
 - [`SECURITY.md`](SECURITY.md) — 漏洞上报流程及实机安全须知。
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — 开发环境（`pip`、`ruff`）、验证步骤、DCO 签署与模型来源规则。
 - [`CHANGELOG.md`](CHANGELOG.md) — 版本变更记录以及待相关负责人签署确认的事项。
@@ -258,6 +289,8 @@ request 上跑 `ruff`、字节码编译和许可标记扫描；这些步骤都�
 
 - Python 控制器入口 (`main.py`) 与分形态控制器 (`controllers/SolefootController.py`、
   `controllers/WheelfootController.py`、`controllers/DASFController.py`)。
+- 地形控制器（`controllers/PerceptiveWheelfootController.py`、`perceptive/`）及其仿真（`sim2sim/`）、测试（`tests/`）和两个
+  ONNX 文件；这两个 ONNX 文件不在 Apache-2.0 范围内。
 - 运行时配置 (`controllers/model/*/params.yaml`)。
 - 六个 ONNX 推理文件（`SF_TRON2A`、`WF_TRON2A` 与 `DASF_TRON2A` 的 `policy.onnx`、
   `encoder.onnx`）—— **来源确认待签署**，详见 [`MODEL_CARD.md`](MODEL_CARD.md) 及
@@ -271,7 +304,7 @@ request 上跑 `ruff`、字节码编译和许可标记扫描；这些步骤都�
 - 不包含 SDK 二进制（`.so`、`.dll`、`.dylib`、`.lib`、`.whl`）—— 请自行从内置的
   `limxsdk-lowlevel/` 子模块安装 LimX SDK wheel。
 - 不包含固件、出厂标定值或按序列号的标定文件。
-- 不包含 rosbag / MCAP / 轨迹回放。
+- 不包含真机的 rosbag / MCAP / 轨迹回放；`tests/data/` 里有两段仿真录下的短数据。
 - 不包含客户或现场专属配置。
 - **不预置机器人 IP。** 本仓库源码不包含任何硬编码的私网地址。仅内部使用的姊妹仓库
   `tron2-rl-deploy-ros` 在其源码 / launch 文件中保留了一处作为文档示例的字面量 `10.192.1.2`，

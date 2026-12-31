@@ -12,7 +12,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/limxdynamics/tron2_rl_deploy_python/actions/workflows/ci.yml"><img src="https://github.com/limxdynamics/tron2_rl_deploy_python/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2f6feb" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Python-3-2f6feb" alt="Python 3">
   <img src="https://img.shields.io/badge/ONNX%20Runtime-CPU-2f6feb" alt="ONNX Runtime">
@@ -23,20 +22,28 @@
 </p>
 <p align="center"><sub>For partnership and procurement inquiries, contact <a href="mailto:opensource@limxdynamics.com">opensource@limxdynamics.com</a></sub></p>
 
-# tron2-rl-deploy-python
+# tron2a-perceptive-deploy
 
 > **Part of the TRON2 open-source ecosystem.** Where to start and the other TRON2 repositories: [TRON2 quick start](https://github.com/limxdynamics/limxdynamics/blob/main/doc/quickstart.md#tron2).
 
-> **Distribution.** The primary public distribution point for this
-> repository is GitHub:
-> <https://github.com/limxdynamics/tron2_rl_deploy_python>. The internal
-> LimX GitLab is a mirror; open issues, PRs, and security reports on
-> the GitHub repository.
+> **A modified copy, not a LimX release.** This repository is LimX Dynamics'
+> [tron2_rl_deploy_python](https://github.com/limxdynamics/tron2_rl_deploy_python) at `e3b3c2f`, plus a terrain
+> controller for the wheel-foot robot. The SF, WF and DA-SF controllers are unchanged.
 
 Reinforcement-learning **deployment / inference** stack (Python) for the TRON2A humanoid — Sole-Foot
 (`SF_TRON2A`), Wheel-Foot (`WF_TRON2A`), and dual-arm Sole-Foot (`DASF_TRON2A`) variants. Loads ONNX
 policies via `onnxruntime` and drives joint targets through the LimX low-level SDK, either against the
 MuJoCo simulator or against a physical robot.
+
+## Terrain controller (`WF_TRON2A_PERCEPTIVE`)
+
+The wheel-foot robot climbs stairs and crosses gaps and bars on a height map that it builds from the waist depth
+camera as it walks. **It has run in MuJoCo only, not on a robot**, and its weights are not under Apache-2.0.
+
+In simulation at 0.7 m/s, with leg odometry and a noisy, delayed depth image, it passed 211 of 211 single obstacles and
+29 of 30 chains of seven. It falls on about 2 % of runs over bars lower than about 7 cm.
+
+Read the guide before running it on a robot (in Chinese): [`doc/perceptive_zh.md`](doc/perceptive_zh.md).
 
 ## Highlights
 
@@ -58,9 +65,8 @@ MuJoCo simulator or against a physical robot.
 | <img src="doc/model_wf.png" width="320"> | `WF_TRON2A` | Biped with wheel feet | 10 / 10 | ONNX policy + encoder |
 | <img src="doc/model_dasf.png" width="320"> | `DASF_TRON2A` | Sole-foot biped with two arms, driven through the Centaur SDK | 26 / 20 | ONNX policy + encoder |
 
-**On this branch:** `WF_TRON2A_PERCEPTIVE`, the wheel-foot robot on a terrain policy: stairs, gaps and bars, on a
-height map built from the waist depth camera. It has run in MuJoCo only, not on a robot, and its weights are not under
-Apache-2.0. Guide (Chinese): [`doc/perceptive_zh.md`](doc/perceptive_zh.md).
+`WF_TRON2A_PERCEPTIVE` is the `WF_TRON2A` robot with a depth camera, on the
+[terrain controller](#terrain-controller-wf_tron2a_perceptive).
 
 ## How it works
 
@@ -70,14 +76,26 @@ Apache-2.0. Guide (Chinese): [`doc/perceptive_zh.md`](doc/perceptive_zh.md).
 
 ## Quick start
 
-In simulation, with [tron2_mujoco_sim](https://github.com/limxdynamics/tron2_mujoco_sim) running
+```bash
+git clone --recurse-submodules https://github.com/Lkaho/tron2a-perceptive-deploy.git
+cd tron2a-perceptive-deploy
+pip install numpy scipy pyyaml onnxruntime pygame
+pip install limxsdk-lowlevel/python3/amd64/limxsdk-*.whl
+```
+
+**Terrain controller**, in this repository's own MuJoCo simulation:
+
+```bash
+pip install mujoco
+git clone https://github.com/limxdynamics/tron2-robot-description.git ../tron2-robot-description
+python3 -m sim2sim.run view single_step/5/0.5                # a window on one staircase
+MUJOCO_GL=egl python3 -m sim2sim.run table                   # every obstacle, about 3 minutes
+```
+
+**The other controllers**, with [tron2_mujoco_sim](https://github.com/limxdynamics/tron2_mujoco_sim) running
 `ROBOT_TYPE=SF_TRON2A uv run simulator.py` in another terminal:
 
 ```bash
-git clone --recurse-submodules https://github.com/limxdynamics/tron2_rl_deploy_python.git
-cd tron2_rl_deploy_python
-pip install numpy scipy pyyaml onnxruntime pygame
-pip install limxsdk-lowlevel/python3/amd64/limxsdk-*.whl
 export ROBOT_TYPE=SF_TRON2A
 python3 main.py
 ```
@@ -91,7 +109,12 @@ the right stick turns it.
 - `controllers/SolefootController.py`: `SF_TRON2A` inference and control logic.
 - `controllers/WheelfootController.py`: `WF_TRON2A` inference and control logic.
 - `controllers/DASFController.py`: `DASF_TRON2A` dual-channel Centaur SDK inference and control logic.
+- `controllers/PerceptiveWheelfootController.py`: `WF_TRON2A_PERCEPTIVE` control logic.
 - `controllers/model/<ROBOT_TYPE>/`: per-variant model and configuration directory.
+- `perceptive/`: the terrain controller's odometry, camera, height map and policy.
+- `sim2sim/`: MuJoCo simulation of the terrain controller, with its courses.
+- `tests/`: tests of the terrain controller.
+- `tools/check_depth_camera.py`: checks the depth camera's mount on the robot; sends no command.
 - `limxsdk-lowlevel/`: LimX SDK sources and examples (`git submodule`).
 
 ## 2. Environment setup
@@ -110,14 +133,15 @@ installing the wheel.
 
 ## 3. Model files
 
-Six ONNX files ship in the repository — one policy and one history encoder per variant — next to each
-variant's `params.yaml`:
+Eight ONNX files ship in the repository, next to each variant's `params.yaml`: a policy and a history
+encoder for each of LimX's variants, and a policy and an elevation network for the terrain controller:
 
 ```text
 controllers/model/
 ├── SF_TRON2A/      policy.onnx  encoder.onnx  params.yaml
 ├── WF_TRON2A/      policy.onnx  encoder.onnx  params.yaml
-└── DASF_TRON2A/    policy.onnx  encoder.onnx  params.yaml
+├── DASF_TRON2A/    policy.onnx  encoder.onnx  params.yaml
+└── WF_TRON2A_PERCEPTIVE/    policy.onnx  elevation.onnx  params.yaml
 ```
 
 `params.yaml` is the per-variant runtime configuration: joint order, `loop_frequency`, PD gains,
@@ -127,8 +151,8 @@ weights themselves see [`MODEL_CARD.md`](MODEL_CARD.md).
 ## 4. Running the controller
 
 ```bash
-cd tron2_rl_deploy_python
-export ROBOT_TYPE=SF_TRON2A     # or WF_TRON2A / DASF_TRON2A
+cd tron2a-perceptive-deploy
+export ROBOT_TYPE=SF_TRON2A     # or WF_TRON2A / DASF_TRON2A; WF_TRON2A_PERCEPTIVE: read its guide first
 
 python3 main.py                 # no argument: local simulator at 127.0.0.1
 
@@ -140,10 +164,13 @@ python3 main.py <robot-ip>
 
 ## 5. Working with the MuJoCo simulator
 
+This section is about LimX's simulator. The terrain controller has its own, see the
+[Quick start](#quick-start).
+
 Make sure the simulator side and the controller side use the same `ROBOT_TYPE`:
 
 - Simulator side: `simulator.py` in [tron2_mujoco_sim](https://github.com/limxdynamics/tron2_mujoco_sim)
-- Controller side: `tron2-rl-deploy-python/main.py`
+- Controller side: `main.py` in this repository
 
 We recommend starting the simulator first, then the controller.
 
@@ -236,12 +263,12 @@ for p in glob.glob('controllers/model/*/*.onnx'):
 ```
 
 The PR-time set — byte-compile, `ruff`, the `params.yaml` check and the unresolved-licence grep — is in
-[`CONTRIBUTING.md`](CONTRIBUTING.md#verification-before-opening-a-pr). Of those, CI runs `ruff`, the
-byte-compile step and the licence grep on every push and pull request; nothing in CI needs a robot.
+[`CONTRIBUTING.md`](CONTRIBUTING.md#verification-before-opening-a-pr). CI runs only on a branch named
+`master`, so it does not run here; run these checks yourself.
 
 ## Cite & support
 
-If you use this deployment stack in academic or public work, please cite the repository:
+If you use this deployment stack in academic or public work, please cite LimX's repository:
 
 ```
 @misc{limx_tron2_rl_deploy_python_2026,
@@ -252,8 +279,8 @@ If you use this deployment stack in academic or public work, please cite the rep
 }
 ```
 
-- **Bug reports, feature requests and questions:**
-  [GitHub Issues](https://github.com/limxdynamics/tron2_rl_deploy_python/issues).
+- **The terrain controller:** [this repository's issues](https://github.com/Lkaho/tron2a-perceptive-deploy/issues), not LimX's.
+- **The SF, WF and DA-SF controllers:** [LimX's issues](https://github.com/limxdynamics/tron2_rl_deploy_python/issues).
 - **Security reports / robot-safety incidents:** email `contact@limxdynamics.com`; see
   [`SECURITY.md`](SECURITY.md).
 
@@ -262,11 +289,14 @@ If you use this deployment stack in academic or public work, please cite the rep
 This project is licensed under the **Apache License, Version 2.0** (January 2004). See the
 [`LICENSE`](LICENSE) file for the full text. SPDX identifier: `Apache-2.0`.
 
+**The two ONNX files in `controllers/model/WF_TRON2A_PERCEPTIVE/` are not covered by it:** non-commercial use only, and
+not cleared for redistribution. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 - [`NOTICE`](NOTICE) — required attribution notice.
 - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — per-item provenance for the checked-in ONNX
   weights, the `limxsdk-lowlevel` submodule, Python runtime dependencies (`onnxruntime`, `numpy`,
   `scipy`, `pyyaml`, `pygame`), and documentation media.
-- [`MODEL_CARD.md`](MODEL_CARD.md) — model cards for all six SF/WF/DASF ONNX files.
+- [`MODEL_CARD.md`](MODEL_CARD.md) — model cards for all eight ONNX files.
 - [`SECURITY.md`](SECURITY.md) — how to report a vulnerability, plus the real-hardware safety notice.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — dev setup (`pip`, `ruff`), verification steps, DCO sign-off,
   and the model-provenance rule.
@@ -279,6 +309,8 @@ This project is licensed under the **Apache License, Version 2.0** (January 2004
 - Python controller entry point (`main.py`) and per-variant controllers
   (`controllers/SolefootController.py`, `controllers/WheelfootController.py`, and
   `controllers/DASFController.py`).
+- The terrain controller (`controllers/PerceptiveWheelfootController.py`, `perceptive/`), its simulation (`sim2sim/`)
+  and tests (`tests/`), and its two ONNX files, which are not under Apache-2.0.
 - Runtime configuration (`controllers/model/*/params.yaml`).
 - Six ONNX inference blobs (`policy.onnx`, `encoder.onnx` for `SF_TRON2A`, `WF_TRON2A`, and
   `DASF_TRON2A`) — **pending provenance sign-off**; see [`MODEL_CARD.md`](MODEL_CARD.md) and
@@ -292,7 +324,7 @@ This project is licensed under the **Apache License, Version 2.0** (January 2004
 - No SDK binaries (`.so`, `.dll`, `.dylib`, `.lib`, `.whl`) — install the LimX SDK wheel yourself from
   the vendored `limxsdk-lowlevel/` submodule.
 - No firmware, no factory calibration values, no per-serial calibration files.
-- No rosbag / MCAP / trajectory captures.
+- No rosbag / MCAP / trajectory captures from a robot; `tests/data/` holds two short recordings from simulation.
 - No customer- or site-specific configuration.
 - **No pre-baked robot IP.** Nothing in this repository's source hard-codes a private IP. The
   internal-only sibling `tron2-rl-deploy-ros` retains a documentation-example literal `10.192.1.2` in
